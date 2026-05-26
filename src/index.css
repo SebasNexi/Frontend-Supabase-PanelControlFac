@@ -1,0 +1,50 @@
+/* src/index.css */
+
+/* Reset completo - elimina todos los estilos que interfieren */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Estilos base mínimos */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: block;
+  border: none;
+}
+
+/* Elimina estilos específicos que afectan la tabla */
+table, thead, tbody, tr, th, td {
+  display: revert;  /* Vuelve al comportamiento por defecto */
+}
+
+th, td {
+  padding: 0;
+  text-align: revert;
+}
+
+/* Elimina estilos globales de títulos */
+h1, h2, h3, h4, h5, h6 {
+  font-size: revert;
+  font-weight: revert;
+  margin: revert;
+}
+
+/* Elimina estilos de código */
+code {
+  font-family: revert;
+  padding: revert;
+  background: revert;
+  color: revert;
+}
