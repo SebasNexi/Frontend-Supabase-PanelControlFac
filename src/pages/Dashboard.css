@@ -947,3 +947,64 @@
   background-color: #059669;
   transform: translateY(-1px);
 }
+
+/* Filtro por proveedor */
+.provider-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-provider {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid #e5e7eb;
+  background-color: white;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-provider:hover {
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.btn-provider.active {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+
+/* Badge de proveedor en la tabla */
+.provider-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.provider-badge.myscomprobantes {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.provider-badge.cpe_micomercio {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.provider-badge.myscomprobantes2 {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.provider-badge.other {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}

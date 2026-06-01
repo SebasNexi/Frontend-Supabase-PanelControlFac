@@ -551,6 +551,7 @@ export interface Database {
         Row: {
           id: string
           db_name: string
+          db_host: string
           document_number: string
           is_active: boolean
           legal_name: string

@@ -8,14 +8,34 @@ export default function Dashboard() {
   const { companies, loading, error, refresh } = useCompanies()
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
+  const [hostFilter, setHostFilter] = useState<'all' | 'myscomprobantes' | 'cpe_micomercio' | 'myscomprobantes2'>('all')
   const [selectedCompany, setSelectedCompany] = useState<any>(null)
   
   // Paginación
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage] = useState(35)
 
+  // Función para determinar el proveedor según el host
+  const getHostProvider = (host: string): string => {
+    if (host === '207.244.238.186') return 'myscomprobantes'
+    if (host === '195.26.244.120') return 'cpe_micomercio'
+    if (host === '144.126.130.50') return 'myscomprobantes2'
+    return 'other'
+  }
+
+  // Obtener el nombre para mostrar del proveedor
+  const getHostProviderLabel = (provider: string): string => {
+    switch (provider) {
+      case 'myscomprobantes': return 'Myscomprobantes'
+      case 'cpe_micomercio': return 'CPE Micomercio'
+      case 'myscomprobantes2': return 'Myscomprobantes 2'
+      default: return 'Otros'
+    }
+  }
+
   // Filtrar empresas
   const filteredCompanies = companies.filter(company => {
+    // Filtro de búsqueda
     const search = searchTerm.toLowerCase()
     const matchesSearch = 
       (company.legal_name?.toLowerCase() || '').includes(search) ||
@@ -23,17 +43,22 @@ export default function Dashboard() {
       (company.db_name?.toLowerCase() || '').includes(search) ||
       (company.document_number?.toLowerCase() || '').includes(search)
     
+    // Filtro de estado
     const matchesStatus = statusFilter === 'all' ? true :
                           statusFilter === 'active' ? company.is_active :
                           !company.is_active
     
-    return matchesSearch && matchesStatus
+    // Filtro de proveedor de hosting
+    const companyProvider = getHostProvider(company.db_host)
+    const matchesHost = hostFilter === 'all' ? true : companyProvider === hostFilter
+    
+    return matchesSearch && matchesStatus && matchesHost
   })
 
   // Lógica de paginación
   useEffect(() => {
     setCurrentPage(1)
-  }, [searchTerm, statusFilter])
+  }, [searchTerm, statusFilter, hostFilter])
 
   const indexOfLastItem = currentPage * itemsPerPage
   const indexOfFirstItem = indexOfLastItem - itemsPerPage
@@ -46,6 +71,14 @@ export default function Dashboard() {
   
   const goToNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1)
+  }
+
+  // Estadísticas por proveedor
+  const statsByProvider = {
+    myscomprobantes: companies.filter(c => getHostProvider(c.db_host) === 'myscomprobantes').length,
+    cpe_micomercio: companies.filter(c => getHostProvider(c.db_host) === 'cpe_micomercio').length,
+    myscomprobantes2: companies.filter(c => getHostProvider(c.db_host) === 'myscomprobantes2').length,
+    other: companies.filter(c => getHostProvider(c.db_host) === 'other').length
   }
 
   if (loading) {
@@ -114,7 +147,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Filtros */}
+      {/* Filtros de Estado */}
       <div className="filters-container">
         <div className="filters-card">
           <div className="filters-inner">
@@ -154,6 +187,40 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Filtro por Proveedor de Hosting */}
+      <div className="filters-container">
+        <div className="filters-card">
+          <div className="filters-inner">
+            <div className="filter-buttons provider-filter">
+              <button
+                onClick={() => setHostFilter('all')}
+                className={`btn-provider ${hostFilter === 'all' ? 'active' : ''}`}
+              >
+                📦 Todos ({companies.length})
+              </button>
+              <button
+                onClick={() => setHostFilter('myscomprobantes')}
+                className={`btn-provider ${hostFilter === 'myscomprobantes' ? 'active' : ''}`}
+              >
+                🏢 Myscomprobantes ({statsByProvider.myscomprobantes})
+              </button>
+              <button
+                onClick={() => setHostFilter('cpe_micomercio')}
+                className={`btn-provider ${hostFilter === 'cpe_micomercio' ? 'active' : ''}`}
+              >
+                🛒 CPE Micomercio ({statsByProvider.cpe_micomercio})
+              </button>
+              <button
+                onClick={() => setHostFilter('myscomprobantes2')}
+                className={`btn-provider ${hostFilter === 'myscomprobantes2' ? 'active' : ''}`}
+              >
+                🏢 Myscomprobantes 2 ({statsByProvider.myscomprobantes2})
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Tabla */}
       <div className="table-container">
         <div className="table-wrapper">
@@ -164,6 +231,7 @@ export default function Dashboard() {
                 <th>Razón Social</th>
                 <th>Cliente</th>
                 <th>Nombre BD</th>
+                <th>Host</th>
                 <th>Sistema</th>
                 <th>Estado</th>
               </tr>
@@ -188,6 +256,12 @@ export default function Dashboard() {
                       </div>
                       <span className="company-name">{company.db_name}</span>
                     </div>
+                  </td>
+                  <td className="font-mono text-sm">
+                    {company.db_host}
+                    <span className={`provider-badge ${getHostProvider(company.db_host)}`}>
+                      {getHostProviderLabel(getHostProvider(company.db_host))}
+                    </span>
                   </td>
                   <td>{company.cli_sistema || '-'}</td>
                   <td>
